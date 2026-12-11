@@ -78,6 +78,7 @@ canvas{width:100%;height:100%}
 .lock-panel .primary{width:100%;margin-top:8px}
 .lock-error{color:var(--red);font-size:12px;min-height:18px;margin-top:10px}
 .lock-note{font-size:10px;color:#777;margin-top:17px;line-height:1.5}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.backup-actions button{width:100%}.backup-help{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}
 
 @media(max-width:760px){.app{padding:16px 14px 40px}.summary{grid-template-columns:1fr 1fr}.balance-card{grid-column:1/-1}.main-grid{grid-template-columns:1fr}.money{font-size:24px}}
 @media(max-width:420px){.summary{gap:9px}.card{padding:15px}.money{font-size:21px}.fields{grid-template-columns:1fr!important}.field.full{grid-column:auto}.header-right .pill{display:none}}
@@ -135,6 +136,8 @@ canvas{width:100%;height:100%}
    <div class="card"><div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de receitas e despesas por dia"></canvas></div><div class="legend"><span><i class="dot" style="background:#66d19e"></i>Receitas</span><span><i class="dot" style="background:#ff7b7b"></i>Despesas</span></div></div>
    <h2 class="section-title">Resumo do período</h2>
    <div class="card"><div class="report-grid"><div class="report-box"><span class="small">Movimentações</span><strong id="count">0</strong></div><div class="report-box"><span class="small">Média por saída</span><strong id="average">R$ 0,00</strong></div><div class="report-box"><span class="small">Maior receita</span><strong class="income" id="topIncome">R$ 0,00</strong></div><div class="report-box"><span class="small">Maior despesa</span><strong class="expense" id="topExpense">R$ 0,00</strong></div></div></div>
+   <h2 class="section-title">Segurança dos dados</h2>
+   <div class="card"><div class="label">Backup completo</div><div class="small" style="margin-top:8px">Salve suas movimentações pessoais e da empresa em um arquivo para guardar ou transferir para outro aparelho.</div><div class="backup-actions"><button class="primary" id="backupBtn" type="button">Salvar backup</button><button class="ghost" id="restoreBtn" type="button">Restaurar backup</button></div><input id="backupFile" type="file" accept=".json,application/json" class="hidden"><div class="backup-help">O backup inclui seus lançamentos, mas não inclui sua senha. Restaurar substitui os lançamentos atuais pelos dados do arquivo.</div></div>
   </aside>
  </div>
 </main>
@@ -184,6 +187,29 @@ function cancelEdit(){editingId=null;document.getElementById('form').reset();doc
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const description=document.getElementById('description').value.trim(),amount=Number(document.getElementById('amount').value),type=document.getElementById('type').value,date=document.getElementById('date').value;if(!description||!Number.isFinite(amount)||amount<=0||!date)return;const item={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random())),description,amount,type,date,category:document.getElementById('category').value};if(editingId){const i=records().findIndex(x=>String(x.id)===String(editingId));if(i>=0)records()[i]=item}else records().unshift(item);save();cancelEdit();render()});
 document.getElementById('type').addEventListener('change',categoryOptions);document.getElementById('cancelEdit').addEventListener('click',cancelEdit);document.getElementById('personal').addEventListener('click',()=>setMode('Pessoal'));document.getElementById('business').addEventListener('click',()=>setMode('Empresa'));['search','monthFilter','typeFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',renderHistory));document.getElementById('monthFilter').addEventListener('change',render); 
 function drawChart(list){const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.scale(dpr,dpr);const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);const month=document.getElementById('monthFilter').value,dates=list.map(x=>x.date).sort(),labels=month!=='all'?[1,5,10,15,20,25,30]:['Jan','Fev','Mar','Abr','Mai','Jun'];let inc=[],exp=[];if(month!=='all'){const days=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();labels=[1,Math.ceil(days*.25),Math.ceil(days*.5),Math.ceil(days*.75),days];labels=[...new Set(labels)];inc=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}else{inc=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}const max=Math.max(1,...inc,...exp),left=8,right=8,top=12,bottom=25,usableH=h-top-bottom,groupW=(w-left-right)/labels.length,barW=Math.min(13,groupW*.25);ctx.font='10px Arial';ctx.textAlign='center';labels.forEach((lab,i)=>{const x=left+groupW*i+groupW/2;const hi=inc[i]/max*usableH,he=exp[i]/max*usableH;ctx.fillStyle='#66d19e';ctx.fillRect(x-barW-2,top+usableH-hi,barW,hi);ctx.fillStyle='#ff7b7b';ctx.fillRect(x+2,top+usableH-he,barW,he);ctx.fillStyle='#92959b';ctx.fillText(month==='all'?lab:String(lab).padStart(2,'0'),x,h-7)});ctx.strokeStyle='#34383e';ctx.beginPath();ctx.moveTo(left,top+usableH+.5);ctx.lineTo(w-right,top+usableH+.5);ctx.stroke()}
+document.getElementById('backupBtn').addEventListener('click',()=>{
+ const payload={app:'VERTICE',version:1,createdAt:new Date().toISOString(),data:{Pessoal:Array.isArray(data.Pessoal)?data.Pessoal:[],Empresa:Array.isArray(data.Empresa)?data.Empresa:[]}};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='vertice-backup-'+today()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+document.getElementById('restoreBtn').addEventListener('click',()=>document.getElementById('backupFile').click());
+document.getElementById('backupFile').addEventListener('change',async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const source=parsed&&parsed.data;
+  const validRecord=x=>x&&typeof x==='object'&&typeof x.description==='string'&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&(x.type==='income'||x.type==='expense')&&typeof x.date==='string';
+  if(!parsed||parsed.app!=='VERTICE'||parsed.version!==1||!source||!Array.isArray(source.Pessoal)||!Array.isArray(source.Empresa)||![...source.Pessoal,...source.Empresa].every(validRecord)){
+   alert('Esse arquivo não parece ser um backup válido do VÉRTICE. Nenhum dado foi alterado.');return;
+  }
+  if(!confirm('Restaurar este backup? Os lançamentos atuais de Pessoal e Empresa serão substituídos pelos dados do arquivo. Sua senha atual será mantida.'))return;
+  data={Pessoal:source.Pessoal,Empresa:source.Empresa};save();cancelEdit();render();
+  alert('Backup restaurado com sucesso!');
+ }catch(error){alert('Não foi possível ler esse arquivo. Confira se ele é um backup válido do VÉRTICE.');}
+ finally{event.target.value='';}
+});
 document.getElementById('exportBtn').addEventListener('click',()=>{const rows=[['Espaço','Descrição','Tipo','Categoria','Valor','Data'],...records().map(x=>[mode,x.description,x.type==='income'?'Receita':'Despesa',x.category||'Outros',Number(x.amount).toFixed(2),x.date])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='vertice-'+mode.toLowerCase()+'.csv';a.click();URL.revokeObjectURL(url)});
 window.addEventListener('resize',()=>drawChart(records().filter(x=>document.getElementById('monthFilter').value==='all'||monthKey(x.date)===document.getElementById('monthFilter').value)));
 categoryOptions();document.getElementById('date').value=today();render();
