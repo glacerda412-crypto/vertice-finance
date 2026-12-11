@@ -1,145 +1,146 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
-<title>VÉRTICE Finance</title>
+<title>VÉRTICE — Controle Financeiro</title>
 <style>
-:root{--bg:#101010;--panel:#1c1c1c;--gold:#d8b556;--muted:#aaa;--line:#383838}
+:root{--bg:#0d0e10;--panel:#17191d;--panel2:#1e2126;--gold:#d8b556;--gold2:#f0d58a;--text:#f5f3ed;--muted:#96999f;--line:#2c3036;--green:#66d19e;--red:#ff7b7b;--blue:#8eb8ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#f5f5f5;font-family:Arial,sans-serif;padding:20px;max-width:650px;margin:auto}
-.brand{text-align:center;color:var(--gold);font-size:27px;font-weight:900;letter-spacing:4px;margin-top:24px}
-.sub{text-align:center;color:#aaa;font-size:12px;letter-spacing:3px}
-h2{font-size:22px;margin-top:32px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
-.label{color:var(--muted);font-size:13px}
-.money{font-size:29px;color:var(--gold);font-weight:bold;margin-top:9px}
-.tabs{display:flex;gap:8px;margin-top:22px}
-button{cursor:pointer;border:0;border-radius:10px;padding:13px;background:var(--gold);color:#17130c;font-weight:bold}
-.tabs button{flex:1;background:#242424;color:#ddd;border:1px solid #444}
-.tabs button.active{background:var(--gold);color:#17130c}
-input,select{width:100%;padding:14px;margin-top:8px;background:#111;color:white;border:1px solid #444;border-radius:9px;font-size:16px}
-form button{width:100%;margin-top:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{display:flex;justify-content:space-between;gap:8px;padding:13px 0;border-bottom:1px solid #383838;font-size:14px}
-.income{color:#69cf91}.expense{color:#ff7777}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#292318 0%,#111214 42%,var(--bg) 75%);color:var(--text);font-family:Inter,system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:24px 22px 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 24px;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;font-weight:900;letter-spacing:6px;color:var(--gold2)}
+.tagline{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{border:1px solid #55482a;color:var(--gold2);border-radius:30px;padding:8px 12px;font-size:12px}
+.iconbtn,.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px}
+h1{font-size:clamp(23px,4vw,32px);margin:28px 0 5px;letter-spacing:-.7px}
+.subtitle{color:var(--muted);font-size:14px;margin-bottom:22px}
+.tabs{display:flex;gap:8px;margin:20px 0}
+.tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:10px 17px;border-radius:10px}
+.tabs button.active{background:var(--gold);border-color:var(--gold);color:#17130b;font-weight:800}
+.summary{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+.card{background:linear-gradient(145deg,#1b1d21,#15171a);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 12px 30px #0002}
+.balance-card{background:linear-gradient(130deg,#302719,#1b1b1a 72%);border-color:#68552d}
+.label{color:var(--muted);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.money{font-size:clamp(23px,4vw,31px);font-weight:800;letter-spacing:-.8px;margin:12px 0 5px}
+.gold{color:var(--gold2)}.income{color:var(--green)}.expense{color:var(--red)}
 .small{font-size:12px;color:var(--muted)}
+.section-title{font-size:18px;margin:28px 0 13px}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:15px;margin-top:16px}
+form .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted)}
+input,select{width:100%;background:#101215;color:var(--text);border:1px solid #383d44;border-radius:10px;padding:12px 13px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17130b;border:0;border-radius:10px;padding:13px 17px;font-weight:850}
+form .primary{width:100%;margin-top:14px}
+.form-actions{display:flex;gap:8px}
+.form-actions button{flex:1}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:150px}
+.toolbar select{width:auto;min-width:130px}
+.transaction{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.transaction:last-child{border-bottom:0}
+.tx-main{display:flex;align-items:center;gap:12px;min-width:0}
+.tx-icon{width:39px;height:39px;display:grid;place-items:center;background:#28251e;border:1px solid #51452b;border-radius:12px;color:var(--gold2);font-size:17px;flex-shrink:0}
+.tx-name{font-weight:700;overflow-wrap:anywhere}
+.tx-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.tx-right{text-align:right;white-space:nowrap}
+.tx-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.tx-actions button{font-size:11px;padding:5px 8px;border-radius:7px;background:#292d33;border:1px solid #3a3f47;color:#ddd}
+.empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}
+.chart-wrap{height:190px;position:relative}
+canvas{width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-box{background:#111316;border:1px solid var(--line);border-radius:12px;padding:13px}
+.report-box strong{display:block;font-size:17px;margin-top:7px}
+.footer{text-align:center;color:#666;font-size:11px;margin-top:35px}
+.notice{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
+@media(max-width:760px){.app{padding:16px 14px 40px}.summary{grid-template-columns:1fr 1fr}.balance-card{grid-column:1/-1}.main-grid{grid-template-columns:1fr}.money{font-size:24px}}
+@media(max-width:420px){.summary{gap:9px}.card{padding:15px}.money{font-size:21px}.fields{grid-template-columns:1fr!important}.field.full{grid-column:auto}.header-right .pill{display:none}}
 </style>
 </head>
 <body>
-<div class="brand">VÉRTICE</div>
-<div class="sub">SEU DINHEIRO. SUA DIREÇÃO.</div>
-
-<div class="tabs">
-<button class="active" id="personal" onclick="setMode('Pessoal')">Pessoal</button>
-<button id="business" onclick="setMode('Empresa')">Empresa</button>
+<div class="app">
+<header>
+ <div><div class="brand">VÉRTICE</div><div class="tagline">SEU DINHEIRO. SUA DIREÇÃO.</div></div>
+ <div class="header-right"><span class="pill">● Seus dados neste dispositivo</span><button class="iconbtn" id="exportBtn" type="button">Exportar CSV</button></div>
+</header>
+<main>
+ <h1 id="heading">Visão geral</h1>
+ <div class="subtitle">Acompanhe suas finanças com clareza e controle.</div>
+ <div class="tabs"><button id="personal" class="active" type="button">Pessoal</button><button id="business" type="button">Empresa</button></div>
+ <section class="summary">
+  <div class="card balance-card"><div class="label">Saldo do período</div><div class="money gold" id="balance">R$ 0,00</div><div class="small" id="periodLabel">Visão do mês atual</div></div>
+  <div class="card"><div class="label">Receitas</div><div class="money income" id="income">R$ 0,00</div><div class="small">Entradas no período</div></div>
+  <div class="card"><div class="label">Despesas</div><div class="money expense" id="expense">R$ 0,00</div><div class="small">Saídas no período</div></div>
+ </section>
+ <div class="main-grid">
+  <section>
+   <h2 class="section-title" id="formTitle">Nova movimentação</h2>
+   <div class="card">
+    <form id="form">
+     <div class="fields">
+      <div class="field full"><label for="description">Descrição</label><input id="description" maxlength="90" placeholder="Ex.: Salário, mercado, venda..." required></div>
+      <div class="field"><label for="amount">Valor (R$)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
+      <div class="field"><label for="type">Tipo</label><select id="type"><option value="income">Receita</option><option value="expense">Despesa</option></select></div>
+      <div class="field"><label for="category">Categoria</label><select id="category"></select></div>
+      <div class="field"><label for="date">Data</label><input id="date" type="date" required></div>
+     </div>
+     <div class="form-actions"><button class="primary" id="saveBtn" type="submit">Adicionar movimentação</button><button class="ghost hidden" id="cancelEdit" type="button">Cancelar</button></div>
+    </form>
+    <div class="notice">As informações ficam salvas localmente neste navegador. Não são enviadas para um servidor.</div>
+   </div>
+   <h2 class="section-title">Movimentações</h2>
+   <div class="toolbar"><input id="search" placeholder="Buscar descrição..."><select id="monthFilter" aria-label="Filtrar mês"></select><select id="typeFilter" aria-label="Filtrar tipo"><option value="all">Todos os tipos</option><option value="income">Receitas</option><option value="expense">Despesas</option></select></div>
+   <div class="card" id="history"><div class="empty">Nenhuma movimentação por aqui ainda.</div></div>
+  </section>
+  <aside>
+   <h2 class="section-title">Fluxo do período</h2>
+   <div class="card"><div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de receitas e despesas por dia"></canvas></div><div class="legend"><span><i class="dot" style="background:#66d19e"></i>Receitas</span><span><i class="dot" style="background:#ff7b7b"></i>Despesas</span></div></div>
+   <h2 class="section-title">Resumo do período</h2>
+   <div class="card"><div class="report-grid"><div class="report-box"><span class="small">Movimentações</span><strong id="count">0</strong></div><div class="report-box"><span class="small">Média por saída</span><strong id="average">R$ 0,00</strong></div><div class="report-box"><span class="small">Maior receita</span><strong class="income" id="topIncome">R$ 0,00</strong></div><div class="report-box"><span class="small">Maior despesa</span><strong class="expense" id="topExpense">R$ 0,00</strong></div></div></div>
+  </aside>
+ </div>
+</main>
+<div class="footer">VÉRTICE FINANCE · CONTROLE SIMPLES, DECISÕES MELHORES</div>
 </div>
-
-<h2 id="heading">Painel financeiro</h2>
-
-<div class="card">
-<div class="label">SALDO ATUAL</div>
-<div class="money" id="balance">R$ 0,00</div>
-<div class="small">Resumo deste espaço financeiro</div>
-</div>
-
-<div class="grid">
-<div class="card">
-<div class="label">RECEITAS</div>
-<div class="money income" id="income">R$ 0,00</div>
-</div>
-<div class="card">
-<div class="label">DESPESAS</div>
-<div class="money expense" id="expense">R$ 0,00</div>
-</div>
-</div>
-
-<h2>Nova movimentação</h2>
-<div class="card">
-<form id="form">
-<label class="label">Descrição</label>
-<input id="description" placeholder="Ex.: Venda, mercado, salário" required>
-<label class="label">Valor (R$)</label>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required>
-<label class="label">Tipo</label>
-<select id="type">
-<option value="income">Receita</option>
-<option value="expense">Despesa</option>
-</select>
-<button type="submit">Adicionar movimentação</button>
-</form>
-</div>
-
-<h2>Últimas movimentações</h2>
-<div class="card" id="history">
-<div class="small">Nenhuma movimentação cadastrada.</div>
-</div>
-<div class="small" style="text-align:center;margin:25px 0">
-VÉRTICE Finance · Primeira versão
-</div>
-
 <script>
-let mode='Pessoal';
-let data=JSON.parse(localStorage.getItem('verticeData')||'{}');
-
-function records(){
-if(!data[mode])data[mode]=[];
-return data[mode];
-}
-function money(n){
-return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-}
-function setMode(m){
-mode=m;
-document.getElementById('personal').classList.toggle('active',m==='Pessoal');
-document.getElementById('business').classList.toggle('active',m==='Empresa');
-document.getElementById('heading').textContent='Painel '+(m==='Pessoal'?'pessoal':'empresarial');
-render();
-}
-document.getElementById('form').addEventListener('submit',e=>{
-e.preventDefault();
-let description=document.getElementById('description').value.trim();
-let amount=Number(document.getElementById('amount').value);
-let type=document.getElementById('type').value;
-if(!description||!Number.isFinite(amount)||amount<=0)return;
-records().unshift({description,amount,type,date:new Date().toLocaleDateString('pt-BR')});
-localStorage.setItem('verticeData',JSON.stringify(data));
-e.target.reset();
-render();
-});
-function removeItem(index){
-records().splice(index,1);
-localStorage.setItem('verticeData',JSON.stringify(data));
-render();
-}
-function render(){
-let list=records();
-let inc=list.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
-let exp=list.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
-document.getElementById('income').textContent=money(inc);
-document.getElementById('expense').textContent=money(exp);
-document.getElementById('balance').textContent=money(inc-exp);
-let history=document.getElementById('history');
-if(!list.length){
-history.innerHTML='<div class="small">Nenhuma movimentação cadastrada.</div>';
-return;
-}
-history.innerHTML=list.map((x,i)=>`
-<div class="item">
-<div><strong>${escapeText(x.description)}</strong><div class="small">${x.date}</div></div>
-<div style="text-align:right">
-<strong class="${x.type}">${x.type==='income'?'+':'-'} ${money(x.amount)}</strong><br>
-<button style="padding:5px 9px;margin-top:5px;background:#444;color:white" onclick="removeItem(${i})">Excluir</button>
-</div>
-</div>`).join('');
-}
-function escapeText(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-render();
+const STORAGE_KEY='verticeData';
+const categories={income:['Salário','Vendas','Serviços','Investimentos','Outros'],expense:['Alimentação','Moradia','Transporte','Saúde','Lazer','Compras','Contas','Outros']};
+let mode='Pessoal',editingId=null;
+let data;
+try{data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');if(!data||typeof data!=='object')data={}}catch(e){data={}}
+function records(){if(!Array.isArray(data[mode]))data[mode]=[];return data[mode]}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function money(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function today(){return new Date().toISOString().slice(0,10)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function categoryOptions(){const type=document.getElementById('type').value,el=document.getElementById('category'),old=el.value;el.innerHTML=categories[type].map(c=>'<option>'+safe(c)+'</option>').join('');if(categories[type].includes(old))el.value=old}
+function setMode(m){mode=m;editingId=null;document.getElementById('personal').classList.toggle('active',m==='Pessoal');document.getElementById('business').classList.toggle('active',m==='Empresa');document.getElementById('heading').textContent=m==='Pessoal'?'Visão geral pessoal':'Visão geral da empresa';document.getElementById('formTitle').textContent='Nova movimentação';document.getElementById('saveBtn').textContent='Adicionar movimentação';document.getElementById('cancelEdit').classList.add('hidden');document.getElementById('form').reset();document.getElementById('date').value=today();categoryOptions();render()}
+function monthKey(date){return String(date||'').slice(0,7)}
+function setupMonthFilter(){const el=document.getElementById('monthFilter'),months=new Set(records().map(x=>monthKey(x.date)).filter(Boolean)),current=today().slice(0,7);months.add(current);const sorted=[...months].sort().reverse();const selected=el.value||current;el.innerHTML='<option value="all">Todo o período</option>'+sorted.map(m=>{const [y,mo]=m.split('-');const label=new Date(Number(y),Number(mo)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return '<option value="'+m+'">'+label+'</option>'}).join('');el.value=sorted.includes(selected)?selected:'all'}
+function filtered(){const term=document.getElementById('search').value.trim().toLowerCase(),month=document.getElementById('monthFilter').value,type=document.getElementById('typeFilter').value;return records().filter(x=>(month==='all'||monthKey(x.date)===month)&&(type==='all'||x.type===type)&&(!term||String(x.description).toLowerCase().includes(term)||String(x.category).toLowerCase().includes(term)))}
+function render(){setupMonthFilter();const month=document.getElementById('monthFilter').value;const period=records().filter(x=>month==='all'||monthKey(x.date)===month);const inc=period.filter(x=>x.type==='income').reduce((a,x)=>a+Number(x.amount),0),exp=period.filter(x=>x.type==='expense').reduce((a,x)=>a+Number(x.amount),0),outs=period.filter(x=>x.type==='expense');document.getElementById('balance').textContent=money(inc-exp);document.getElementById('income').textContent=money(inc);document.getElementById('expense').textContent=money(exp);document.getElementById('periodLabel').textContent=month==='all'?'Todo o período':new Date(month+'-02').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});document.getElementById('count').textContent=period.length;document.getElementById('average').textContent=money(outs.length?exp/outs.length:0);document.getElementById('topIncome').textContent=money(Math.max(0,...period.filter(x=>x.type==='income').map(x=>Number(x.amount))));document.getElementById('topExpense').textContent=money(Math.max(0,...outs.map(x=>Number(x.amount))));renderHistory();drawChart(period)}
+function renderHistory(){const el=document.getElementById('history'),list=filtered();if(!list.length){el.innerHTML='<div class="empty">Nenhuma movimentação encontrada.</div>';return}el.innerHTML=list.map(x=>{const index=records().findIndex(r=>r.id===x.id);return '<div class="transaction"><div class="tx-main"><div class="tx-icon">'+(x.type==='income'?'↗':'↘')+'</div><div><div class="tx-name">'+safe(x.description)+'</div><div class="tx-meta">'+safe(x.category||'Outros')+' · '+new Date((x.date||today())+'T12:00:00').toLocaleDateString('pt-BR')+'</div></div></div><div class="tx-right"><div class="'+(x.type==='income'?'income':'expense')+'"><strong>'+(x.type==='income'?'+ ':'− ')+money(x.amount)+'</strong></div><div class="tx-actions"><button type="button" onclick="editItem(\''+safe(x.id)+'\')">Editar</button><button type="button" onclick="removeItem(\''+safe(x.id)+'\')">Excluir</button></div></div></div>'}).join('')}
+function editItem(id){const x=records().find(r=>String(r.id)===String(id));if(!x)return;editingId=x.id;document.getElementById('description').value=x.description;document.getElementById('amount').value=x.amount;document.getElementById('type').value=x.type;categoryOptions();document.getElementById('category').value=x.category||'Outros';document.getElementById('date').value=x.date||today();document.getElementById('formTitle').textContent='Editar movimentação';document.getElementById('saveBtn').textContent='Salvar alterações';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('description').focus();window.scrollTo({top:0,behavior:'smooth'})}
+function removeItem(id){if(!confirm('Deseja excluir esta movimentação?'))return;data[mode]=records().filter(x=>String(x.id)!==String(id));save();if(String(editingId)===String(id))cancelEdit();render()}
+function cancelEdit(){editingId=null;document.getElementById('form').reset();document.getElementById('date').value=today();categoryOptions();document.getElementById('formTitle').textContent='Nova movimentação';document.getElementById('saveBtn').textContent='Adicionar movimentação';document.getElementById('cancelEdit').classList.add('hidden')}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const description=document.getElementById('description').value.trim(),amount=Number(document.getElementById('amount').value),type=document.getElementById('type').value,date=document.getElementById('date').value;if(!description||!Number.isFinite(amount)||amount<=0||!date)return;const item={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random())),description,amount,type,date,category:document.getElementById('category').value};if(editingId){const i=records().findIndex(x=>String(x.id)===String(editingId));if(i>=0)records()[i]=item}else records().unshift(item);save();cancelEdit();render()});
+document.getElementById('type').addEventListener('change',categoryOptions);document.getElementById('cancelEdit').addEventListener('click',cancelEdit);document.getElementById('personal').addEventListener('click',()=>setMode('Pessoal'));document.getElementById('business').addEventListener('click',()=>setMode('Empresa'));['search','monthFilter','typeFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',renderHistory));document.getElementById('monthFilter').addEventListener('change',render); 
+function drawChart(list){const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.scale(dpr,dpr);const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);const month=document.getElementById('monthFilter').value,dates=list.map(x=>x.date).sort(),labels=month!=='all'?[1,5,10,15,20,25,30]:['Jan','Fev','Mar','Abr','Mai','Jun'];let inc=[],exp=[];if(month!=='all'){const days=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();labels=[1,Math.ceil(days*.25),Math.ceil(days*.5),Math.ceil(days*.75),days];labels=[...new Set(labels)];inc=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}else{inc=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}const max=Math.max(1,...inc,...exp),left=8,right=8,top=12,bottom=25,usableH=h-top-bottom,groupW=(w-left-right)/labels.length,barW=Math.min(13,groupW*.25);ctx.font='10px Arial';ctx.textAlign='center';labels.forEach((lab,i)=>{const x=left+groupW*i+groupW/2;const hi=inc[i]/max*usableH,he=exp[i]/max*usableH;ctx.fillStyle='#66d19e';ctx.fillRect(x-barW-2,top+usableH-hi,barW,hi);ctx.fillStyle='#ff7b7b';ctx.fillRect(x+2,top+usableH-he,barW,he);ctx.fillStyle='#92959b';ctx.fillText(month==='all'?lab:String(lab).padStart(2,'0'),x,h-7)});ctx.strokeStyle='#34383e';ctx.beginPath();ctx.moveTo(left,top+usableH+.5);ctx.lineTo(w-right,top+usableH+.5);ctx.stroke()}
+document.getElementById('exportBtn').addEventListener('click',()=>{const rows=[['Espaço','Descrição','Tipo','Categoria','Valor','Data'],...records().map(x=>[mode,x.description,x.type==='income'?'Receita':'Despesa',x.category||'Outros',Number(x.amount).toFixed(2),x.date])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='vertice-'+mode.toLowerCase()+'.csv';a.click();URL.revokeObjectURL(url)});
+window.addEventListener('resize',()=>drawChart(records().filter(x=>document.getElementById('monthFilter').value==='all'||monthKey(x.date)===document.getElementById('monthFilter').value)));
+categoryOptions();document.getElementById('date').value=today();render();
 </script>
 </body>
 </html>
-
