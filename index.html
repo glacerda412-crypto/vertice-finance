@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>VÉRTICE Finance</title>
+<style>
+:root{--bg:#101010;--panel:#1c1c1c;--gold:#d8b556;--muted:#aaa;--line:#383838}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f5f5;font-family:Arial,sans-serif;padding:20px;max-width:650px;margin:auto}
+.brand{text-align:center;color:var(--gold);font-size:27px;font-weight:900;letter-spacing:4px;margin-top:24px}
+.sub{text-align:center;color:#aaa;font-size:12px;letter-spacing:3px}
+h2{font-size:22px;margin-top:32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.label{color:var(--muted);font-size:13px}
+.money{font-size:29px;color:var(--gold);font-weight:bold;margin-top:9px}
+.tabs{display:flex;gap:8px;margin-top:22px}
+button{cursor:pointer;border:0;border-radius:10px;padding:13px;background:var(--gold);color:#17130c;font-weight:bold}
+.tabs button{flex:1;background:#242424;color:#ddd;border:1px solid #444}
+.tabs button.active{background:var(--gold);color:#17130c}
+input,select{width:100%;padding:14px;margin-top:8px;background:#111;color:white;border:1px solid #444;border-radius:9px;font-size:16px}
+form button{width:100%;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:13px 0;border-bottom:1px solid #383838;font-size:14px}
+.income{color:#69cf91}.expense{color:#ff7777}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="brand">VÉRTICE</div>
+<div class="sub">SEU DINHEIRO. SUA DIREÇÃO.</div>
+
+<div class="tabs">
+<button class="active" id="personal" onclick="setMode('Pessoal')">Pessoal</button>
+<button id="business" onclick="setMode('Empresa')">Empresa</button>
+</div>
+
+<h2 id="heading">Painel financeiro</h2>
+
+<div class="card">
+<div class="label">SALDO ATUAL</div>
+<div class="money" id="balance">R$ 0,00</div>
+<div class="small">Resumo deste espaço financeiro</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="label">RECEITAS</div>
+<div class="money income" id="income">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="label">DESPESAS</div>
+<div class="money expense" id="expense">R$ 0,00</div>
+</div>
+</div>
+
+<h2>Nova movimentação</h2>
+<div class="card">
+<form id="form">
+<label class="label">Descrição</label>
+<input id="description" placeholder="Ex.: Venda, mercado, salário" required>
+<label class="label">Valor (R$)</label>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+<label class="label">Tipo</label>
+<select id="type">
+<option value="income">Receita</option>
+<option value="expense">Despesa</option>
+</select>
+<button type="submit">Adicionar movimentação</button>
+</form>
+</div>
+
+<h2>Últimas movimentações</h2>
+<div class="card" id="history">
+<div class="small">Nenhuma movimentação cadastrada.</div>
+</div>
+<div class="small" style="text-align:center;margin:25px 0">
+VÉRTICE Finance · Primeira versão
+</div>
+
+<script>
+let mode='Pessoal';
+let data=JSON.parse(localStorage.getItem('verticeData')||'{}');
+
+function records(){
+if(!data[mode])data[mode]=[];
+return data[mode];
+}
+function money(n){
+return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function setMode(m){
+mode=m;
+document.getElementById('personal').classList.toggle('active',m==='Pessoal');
+document.getElementById('business').classList.toggle('active',m==='Empresa');
+document.getElementById('heading').textContent='Painel '+(m==='Pessoal'?'pessoal':'empresarial');
+render();
+}
+document.getElementById('form').addEventListener('submit',e=>{
+e.preventDefault();
+let description=document.getElementById('description').value.trim();
+let amount=Number(document.getElementById('amount').value);
+let type=document.getElementById('type').value;
+if(!description||!Number.isFinite(amount)||amount<=0)return;
+records().unshift({description,amount,type,date:new Date().toLocaleDateString('pt-BR')});
+localStorage.setItem('verticeData',JSON.stringify(data));
+e.target.reset();
+render();
+});
+function removeItem(index){
+records().splice(index,1);
+localStorage.setItem('verticeData',JSON.stringify(data));
+render();
+}
+function render(){
+let list=records();
+let inc=list.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+let exp=list.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+document.getElementById('income').textContent=money(inc);
+document.getElementById('expense').textContent=money(exp);
+document.getElementById('balance').textContent=money(inc-exp);
+let history=document.getElementById('history');
+if(!list.length){
+history.innerHTML='<div class="small">Nenhuma movimentação cadastrada.</div>';
+return;
+}
+history.innerHTML=list.map((x,i)=>`
+<div class="item">
+<div><strong>${escapeText(x.description)}</strong><div class="small">${x.date}</div></div>
+<div style="text-align:right">
+<strong class="${x.type}">${x.type==='income'?'+':'-'} ${money(x.amount)}</strong><br>
+<button style="padding:5px 9px;margin-top:5px;background:#444;color:white" onclick="removeItem(${i})">Excluir</button>
+</div>
+</div>`).join('');
+}
+function escapeText(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
+
