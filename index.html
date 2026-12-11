@@ -79,6 +79,15 @@ canvas{width:100%;height:100%}
 .lock-error{color:var(--red);font-size:12px;min-height:18px;margin-top:10px}
 .lock-note{font-size:10px;color:#777;margin-top:17px;line-height:1.5}
 .backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.backup-actions button{width:100%}.backup-help{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}
+.product-search-card{border:1px solid #66532d;background:linear-gradient(145deg,#211e18,#15171a)}
+.product-search-form{display:flex;gap:9px;margin-top:14px}
+.product-search-form input{flex:1;min-width:0}
+.product-search-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px}
+.product-search-actions a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#25282d;border:1px solid #41454c;color:var(--text);border-radius:10px;padding:12px 8px;font-size:12px;font-weight:700}
+.product-search-actions a:first-child{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17130b;border-color:var(--gold)}
+.product-search-hint{font-size:11px;line-height:1.5;color:var(--muted);margin-top:11px}
+@media(max-width:480px){.product-search-actions{grid-template-columns:1fr}.product-search-form{flex-direction:column}}
+
 
 @media(max-width:760px){.app{padding:16px 14px 40px}.summary{grid-template-columns:1fr 1fr}.balance-card{grid-column:1/-1}.main-grid{grid-template-columns:1fr}.money{font-size:24px}}
 @media(max-width:420px){.summary{gap:9px}.card{padding:15px}.money{font-size:21px}.fields{grid-template-columns:1fr!important}.field.full{grid-column:auto}.header-right .pill{display:none}}
@@ -110,6 +119,23 @@ canvas{width:100%;height:100%}
   <div class="card balance-card"><div class="label">Saldo do período</div><div class="money gold" id="balance">R$ 0,00</div><div class="small" id="periodLabel">Visão do mês atual</div></div>
   <div class="card"><div class="label">Receitas</div><div class="money income" id="income">R$ 0,00</div><div class="small">Entradas no período</div></div>
   <div class="card"><div class="label">Despesas</div><div class="money expense" id="expense">R$ 0,00</div><div class="small">Saídas no período</div></div>
+ </section>
+ <section aria-labelledby="productSearchTitle">
+  <h2 class="section-title" id="productSearchTitle">VÉRTICE Busca</h2>
+  <div class="card product-search-card">
+   <div class="label">Encontre e compare ofertas</div>
+   <div class="small" style="margin-top:7px">Pesquise um produto para consultar ofertas online ou encontrar lojas próximas.</div>
+   <form class="product-search-form" id="productSearchForm">
+    <input id="productQuery" type="search" maxlength="100" placeholder="Ex.: air fryer, pneu aro 15, cafeteira..." aria-label="Produto para pesquisar" required>
+    <button class="primary" type="submit">Pesquisar</button>
+   </form>
+   <div class="product-search-actions">
+    <a id="shoppingSearch" href="https://www.google.com/search?tbm=shop&q=" target="_blank" rel="noopener">🛍️ Ofertas online</a>
+    <a id="marketSearch" href="https://lista.mercadolivre.com.br/" target="_blank" rel="noopener">🟡 Mercado Livre</a>
+    <a id="nearbySearch" href="https://www.google.com/maps/search/lojas+perto+de+mim/" target="_blank" rel="noopener">📍 Lojas próximas</a>
+   </div>
+   <div class="product-search-hint">A busca abre sites externos. Preços, estoque, frete e disponibilidade são informados pelas lojas e podem mudar. O VÉRTICE não consulta nem garante preços em tempo real nesta versão.</div>
+  </div>
  </section>
  <div class="main-grid">
   <section>
@@ -187,6 +213,22 @@ function cancelEdit(){editingId=null;document.getElementById('form').reset();doc
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const description=document.getElementById('description').value.trim(),amount=Number(document.getElementById('amount').value),type=document.getElementById('type').value,date=document.getElementById('date').value;if(!description||!Number.isFinite(amount)||amount<=0||!date)return;const item={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random())),description,amount,type,date,category:document.getElementById('category').value};if(editingId){const i=records().findIndex(x=>String(x.id)===String(editingId));if(i>=0)records()[i]=item}else records().unshift(item);save();cancelEdit();render()});
 document.getElementById('type').addEventListener('change',categoryOptions);document.getElementById('cancelEdit').addEventListener('click',cancelEdit);document.getElementById('personal').addEventListener('click',()=>setMode('Pessoal'));document.getElementById('business').addEventListener('click',()=>setMode('Empresa'));['search','monthFilter','typeFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',renderHistory));document.getElementById('monthFilter').addEventListener('change',render); 
 function drawChart(list){const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.scale(dpr,dpr);const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);const month=document.getElementById('monthFilter').value,dates=list.map(x=>x.date).sort(),labels=month!=='all'?[1,5,10,15,20,25,30]:['Jan','Fev','Mar','Abr','Mai','Jun'];let inc=[],exp=[];if(month!=='all'){const days=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();labels=[1,Math.ceil(days*.25),Math.ceil(days*.5),Math.ceil(days*.75),days];labels=[...new Set(labels)];inc=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map(d=>list.filter(x=>Number(x.date.slice(8,10))===d&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}else{inc=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='income').reduce((a,x)=>a+Number(x.amount),0));exp=labels.map((_,i)=>list.filter(x=>Number(x.date.slice(5,7))===i+1&&x.type==='expense').reduce((a,x)=>a+Number(x.amount),0))}const max=Math.max(1,...inc,...exp),left=8,right=8,top=12,bottom=25,usableH=h-top-bottom,groupW=(w-left-right)/labels.length,barW=Math.min(13,groupW*.25);ctx.font='10px Arial';ctx.textAlign='center';labels.forEach((lab,i)=>{const x=left+groupW*i+groupW/2;const hi=inc[i]/max*usableH,he=exp[i]/max*usableH;ctx.fillStyle='#66d19e';ctx.fillRect(x-barW-2,top+usableH-hi,barW,hi);ctx.fillStyle='#ff7b7b';ctx.fillRect(x+2,top+usableH-he,barW,he);ctx.fillStyle='#92959b';ctx.fillText(month==='all'?lab:String(lab).padStart(2,'0'),x,h-7)});ctx.strokeStyle='#34383e';ctx.beginPath();ctx.moveTo(left,top+usableH+.5);ctx.lineTo(w-right,top+usableH+.5);ctx.stroke()}
+const productSearchForm=document.getElementById('productSearchForm');
+const productQuery=document.getElementById('productQuery');
+function updateProductSearch(){
+ const q=productQuery.value.trim();
+ const encoded=encodeURIComponent(q);
+ document.getElementById('shoppingSearch').href='https://www.google.com/search?tbm=shop&q='+encoded;
+ document.getElementById('marketSearch').href='https://lista.mercadolivre.com.br/'+encoded;
+ document.getElementById('nearbySearch').href='https://www.google.com/maps/search/'+encoded+'+perto+de+mim/';
+}
+productQuery.addEventListener('input',updateProductSearch);
+productSearchForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!productQuery.value.trim()){productQuery.focus();return;}
+ updateProductSearch();
+ document.getElementById('shoppingSearch').click();
+});
 document.getElementById('backupBtn').addEventListener('click',()=>{
  const payload={app:'VERTICE',version:1,createdAt:new Date().toISOString(),data:{Pessoal:Array.isArray(data.Pessoal)?data.Pessoal:[],Empresa:Array.isArray(data.Empresa)?data.Empresa:[]}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
