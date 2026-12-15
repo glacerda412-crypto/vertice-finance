@@ -401,7 +401,7 @@ document.getElementById('billForm').addEventListener('submit',e=>{e.preventDefau
 document.getElementById('billStatusFilter').addEventListener('change',renderBills);
 function setBillsView(on){document.getElementById('couponsSection').classList.add('hidden');document.getElementById('couponsTab').classList.remove('active');document.getElementById('billsSection').classList.toggle('hidden',!on);document.getElementById('summary').classList.toggle('hidden',on);document.getElementById('productSearchSection').classList.toggle('hidden',on);document.getElementById('financeMainGrid').classList.toggle('hidden',on);document.getElementById('billsTab').classList.toggle('active',on);document.getElementById('personal').classList.toggle('active',!on&&mode==='Pessoal');document.getElementById('business').classList.toggle('active',!on&&mode==='Empresa');document.getElementById('heading').textContent=on?'Contas e lembretes':(mode==='Pessoal'?'Visão geral pessoal':'Visão geral da empresa');document.querySelector('.subtitle').textContent=on?'Não perca os vencimentos das suas contas.':'Acompanhe suas finanças com clareza e controle.';if(on)renderBills()}
 const originalSetMode=setMode;
-setMode=function(m){originalSetMode(m);setBillsView(false)};
+setMode=function(m){setBillsView(false);originalSetMode(m)};
 document.getElementById('billsTab').addEventListener('click',()=>setBillsView(true));
 document.getElementById('billDueDate').value=localDateString();
 function getNoticeLog(){try{return JSON.parse(localStorage.getItem(BILL_NOTICE_KEY)||'{}')}catch(e){return {}}}
@@ -441,6 +441,7 @@ const COUPON_CACHE_KEY='verticeCouponsFeedV1';
 const COUPON_CACHE_TTL=10*60*1000;
 let coupons=[];
 let couponFetchedAt=null;
+let couponRequestController=null;
 function couponSafeUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch(e){return ''}}
 function couponDiscount(c){if(c.discount_percent)return Number(c.discount_percent)+'% OFF';if(c.discount_fixed)return 'R$ '+Number(c.discount_fixed).toLocaleString('pt-BR',{minimumFractionDigits:2})+' OFF';return 'OFERTA'}
 function couponDate(c){const raw=c.expires_at_brt||c.expires_at;if(!raw)return 'Validade não informada';const d=new Date(String(raw).slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?'Validade não informada':'Até '+d.toLocaleDateString('pt-BR')}
@@ -479,7 +480,12 @@ async function loadCoupons(force=false){
  showCouponStatus('Buscando ofertas atualizadas…');
  const refresh=document.getElementById('couponRefresh');if(refresh)refresh.disabled=true;
  try{
-  const sort=document.getElementById('couponSort').value;const response=await fetch('https://cupomdescontos.com/api/coupons?limit=100&sort='+encodeURIComponent(sort),{headers:{'Accept':'application/json'}});
+  const sort=document.getElementById('couponSort').value;
+  if(couponRequestController)couponRequestController.abort();
+  couponRequestController=new AbortController();
+  const timeoutId=setTimeout(()=>couponRequestController&&couponRequestController.abort(),12000);
+  let response;
+  try{response=await fetch('https://cupomdescontos.com/api/coupons?limit=100&sort='+encodeURIComponent(sort),{headers:{'Accept':'application/json'},signal:couponRequestController.signal})}finally{clearTimeout(timeoutId)}
   if(!response.ok)throw new Error(response.status===429?'Muitas consultas. Aguarde um minuto e tente novamente.':'Não foi possível consultar os cupons (HTTP '+response.status+').');
   const payload=await response.json();if(!Array.isArray(payload.data))throw new Error('A fonte retornou um formato inesperado.');
   coupons=payload.data;couponFetchedAt=payload.fetched_at||new Date().toISOString();
@@ -497,11 +503,7 @@ function setCouponsView(on){
  setBillsView(false);document.getElementById('billsSection').classList.add('hidden');document.getElementById('summary').classList.add('hidden');document.getElementById('productSearchSection').classList.add('hidden');document.getElementById('financeMainGrid').classList.add('hidden');document.getElementById('couponsSection').classList.remove('hidden');document.getElementById('personal').classList.remove('active');document.getElementById('business').classList.remove('active');document.getElementById('billsTab').classList.remove('active');document.getElementById('couponsTab').classList.add('active');document.getElementById('heading').textContent='VÉRTICE CLUB';document.querySelector('.subtitle').textContent='Cupons e descontos para aproveitar.';loadCoupons();
 }
 document.getElementById('couponSearch').addEventListener('input',renderCoupons);
-document.getElementById('couponSort').addEventListener('change',async()=>{
- const sort=document.getElementById('couponSort').value,url='https://cupomdescontos.com/api/coupons?limit=100&sort='+encodeURIComponent(sort);
- showCouponStatus('Atualizando ordem…');
- try{const response=await fetch(url);if(!response.ok)throw new Error('Não foi possível atualizar.');const payload=await response.json();coupons=Array.isArray(payload.data)?payload.data:[];couponFetchedAt=payload.fetched_at||new Date().toISOString();localStorage.setItem(COUPON_CACHE_KEY,JSON.stringify({data:coupons,fetchedAt:couponFetchedAt,savedAt:Date.now()}));renderCoupons();showCouponStatus(coupons.length+' cupons carregados');document.getElementById('couponUpdatedAt').textContent='Dados consultados em '+new Date(couponFetchedAt).toLocaleString('pt-BR')+'. Confira as regras e a validade no site da loja.'}catch(e){showCouponStatus('Não foi possível mudar a ordem agora.')}
-});
+document.getElementById('couponSort').addEventListener('change',()=>loadCoupons(true));
 document.getElementById('couponRefresh').addEventListener('click',()=>loadCoupons(true));
 document.getElementById('couponsTab').addEventListener('click',()=>setCouponsView(true));
 renderCoupons();
