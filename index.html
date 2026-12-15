@@ -101,6 +101,23 @@ canvas{width:100%;height:100%}
 .bill-status{font-size:11px;margin-top:4px}
 .bill-status.overdue{color:var(--red)}.bill-status.upcoming{color:var(--gold2)}.bill-status.paid{color:var(--green)}
 @media(max-width:480px){#billsSection .summary{grid-template-columns:1fr 1fr}#billsSection .summary .card:first-child{grid-column:1/-1}.bill-item{align-items:flex-start}}
+
+/* VÉRTICE CLUB */
+.coupon-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.coupon-form-grid .field.full{grid-column:1/-1}
+.coupon-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.coupon-toolbar input,.coupon-toolbar select{flex:1;min-width:140px}
+.coupon-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.coupon-card{background:linear-gradient(145deg,#211e18,#15171a);border:1px solid #66532d;border-radius:15px;padding:16px;min-width:0}
+.coupon-store{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold2)}
+.coupon-title{font-weight:800;font-size:16px;margin:8px 0;overflow-wrap:anywhere}
+.coupon-code{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101215;border:1px dashed #8a713b;border-radius:9px;padding:10px;margin:12px 0;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere}
+.coupon-meta{font-size:11px;color:var(--muted);line-height:1.6}
+.coupon-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.coupon-actions button,.coupon-actions a{flex:1;text-align:center;text-decoration:none;border-radius:8px;padding:9px 10px;font-size:12px;font-weight:700;border:1px solid #41454c;background:#292d33;color:var(--text)}
+.coupon-actions .coupon-copy{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17130b;border-color:var(--gold)}
+.coupon-delete{margin-top:9px;background:transparent;border:0;color:#a9a9a9;font-size:11px;text-decoration:underline}
+@media(max-width:480px){.coupon-form-grid{grid-template-columns:1fr}.coupon-form-grid .field.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -124,7 +141,7 @@ canvas{width:100%;height:100%}
 <main>
  <h1 id="heading">Visão geral</h1>
  <div class="subtitle">Acompanhe suas finanças com clareza e controle.</div>
- <div class="tabs"><button id="personal" class="active" type="button">Pessoal</button><button id="business" type="button">Empresa</button><button id="billsTab" type="button">Contas e lembretes</button></div>
+ <div class="tabs"><button id="personal" class="active" type="button">Pessoal</button><button id="business" type="button">Empresa</button><button id="billsTab" type="button">Contas e lembretes</button><button id="couponsTab" type="button">VÉRTICE Club</button></div>
  <section class="summary" id="summary">
   <div class="card balance-card"><div class="label">Saldo do período</div><div class="money gold" id="balance">R$ 0,00</div><div class="small" id="periodLabel">Visão do mês atual</div></div>
   <div class="card"><div class="label">Receitas</div><div class="money income" id="income">R$ 0,00</div><div class="small">Entradas no período</div></div>
@@ -190,6 +207,40 @@ canvas{width:100%;height:100%}
     </div>
    </aside>
   </div>
+ </section>
+
+ <section id="couponsSection" class="hidden">
+  <h2 class="section-title">VÉRTICE CLUB</h2>
+  <div class="card product-search-card" style="margin-bottom:15px">
+   <div class="label">Cupons e oportunidades</div>
+   <div class="small" style="margin-top:7px;line-height:1.6">Organize códigos promocionais, acompanhe a validade e abra a loja para aproveitar. Cadastre apenas cupons que você confirmou com a loja.</div>
+  </div>
+  <div class="main-grid">
+   <section>
+    <h2 class="section-title">Adicionar cupom</h2>
+    <div class="card">
+     <form id="couponForm">
+      <div class="coupon-form-grid">
+       <div class="field"><label for="couponStore">Loja</label><input id="couponStore" maxlength="60" placeholder="Ex.: Loja oficial" required></div>
+       <div class="field"><label for="couponCategory">Categoria</label><select id="couponCategory"><option>Geral</option><option>Eletrônicos</option><option>Casa</option><option>Moda</option><option>Mercado</option><option>Automotivo</option><option>Beleza</option><option>Alimentação</option><option>Outros</option></select></div>
+       <div class="field full"><label for="couponTitle">Descrição da oferta</label><input id="couponTitle" maxlength="100" placeholder="Ex.: Desconto na primeira compra" required></div>
+       <div class="field"><label for="couponCode">Código do cupom</label><input id="couponCode" maxlength="50" placeholder="Ex.: BEMVINDO10"></div>
+       <div class="field"><label for="couponExpiry">Validade (opcional)</label><input id="couponExpiry" type="date"></div>
+       <div class="field full"><label for="couponUrl">Link da loja/oferta (opcional)</label><input id="couponUrl" type="url" maxlength="500" placeholder="https://..."></div>
+      </div>
+      <button class="primary" type="submit" style="width:100%;margin-top:14px">Salvar cupom</button>
+     </form>
+     <div class="notice">Cupons cadastrados aqui ficam salvos somente neste dispositivo e navegador.</div>
+    </div>
+   </section>
+   <aside>
+    <h2 class="section-title">Sua lista</h2>
+    <div class="card"><div class="label">Cupons cadastrados</div><div class="money gold" id="couponCount">0</div><div class="small">Inclui cupons vencidos e ativos</div><div class="notice">O VÉRTICE não valida códigos automaticamente. Confira as regras, o prazo e as condições no site da loja antes de comprar.</div></div>
+   </aside>
+  </div>
+  <h2 class="section-title">Encontrar um cupom</h2>
+  <div class="coupon-toolbar"><input id="couponSearch" type="search" placeholder="Buscar loja, oferta ou código..."><select id="couponFilter"><option value="active">Válidos / sem data</option><option value="all">Todos</option><option value="expired">Vencidos</option></select><select id="couponCategoryFilter"><option value="all">Todas as categorias</option><option>Geral</option><option>Eletrônicos</option><option>Casa</option><option>Moda</option><option>Mercado</option><option>Automotivo</option><option>Beleza</option><option>Alimentação</option><option>Outros</option></select></div>
+  <div id="couponList" class="coupon-list"><div class="empty">Nenhum cupom cadastrado ainda.</div></div>
  </section>
  <div class="main-grid" id="financeMainGrid">
   <section>
@@ -359,7 +410,7 @@ function payBill(id){const b=bills.find(x=>String(x.id)===String(id));if(!b)retu
 function deleteBill(id){if(!confirm('Excluir esta conta?'))return;bills=bills.filter(x=>String(x.id)!==String(id));saveBills();renderBills()}
 document.getElementById('billForm').addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('billTitle').value.trim(),amount=Number(document.getElementById('billAmount').value),dueDate=document.getElementById('billDueDate').value;if(!title||!Number.isFinite(amount)||amount<=0||!dueDate)return;bills.push({id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),title,amount,dueDate,reminderDays:Number(document.getElementById('billReminder').value),repeat:document.getElementById('billRepeat').value,mode,paid:false});saveBills();e.target.reset();document.getElementById('billDueDate').value=localDateString();renderBills();checkBillNotifications()});
 document.getElementById('billStatusFilter').addEventListener('change',renderBills);
-function setBillsView(on){document.getElementById('billsSection').classList.toggle('hidden',!on);document.getElementById('summary').classList.toggle('hidden',on);document.getElementById('productSearchSection').classList.toggle('hidden',on);document.getElementById('financeMainGrid').classList.toggle('hidden',on);document.getElementById('billsTab').classList.toggle('active',on);document.getElementById('personal').classList.toggle('active',!on&&mode==='Pessoal');document.getElementById('business').classList.toggle('active',!on&&mode==='Empresa');document.getElementById('heading').textContent=on?'Contas e lembretes':(mode==='Pessoal'?'Visão geral pessoal':'Visão geral da empresa');document.querySelector('.subtitle').textContent=on?'Não perca os vencimentos das suas contas.':'Acompanhe suas finanças com clareza e controle.';if(on)renderBills()}
+function setBillsView(on){document.getElementById('couponsSection').classList.add('hidden');document.getElementById('couponsTab').classList.remove('active');document.getElementById('billsSection').classList.toggle('hidden',!on);document.getElementById('summary').classList.toggle('hidden',on);document.getElementById('productSearchSection').classList.toggle('hidden',on);document.getElementById('financeMainGrid').classList.toggle('hidden',on);document.getElementById('billsTab').classList.toggle('active',on);document.getElementById('personal').classList.toggle('active',!on&&mode==='Pessoal');document.getElementById('business').classList.toggle('active',!on&&mode==='Empresa');document.getElementById('heading').textContent=on?'Contas e lembretes':(mode==='Pessoal'?'Visão geral pessoal':'Visão geral da empresa');document.querySelector('.subtitle').textContent=on?'Não perca os vencimentos das suas contas.':'Acompanhe suas finanças com clareza e controle.';if(on)renderBills()}
 const originalSetMode=setMode;
 setMode=function(m){originalSetMode(m);setBillsView(false)};
 document.getElementById('billsTab').addEventListener('click',()=>setBillsView(true));
@@ -393,5 +444,27 @@ window.addEventListener('focus',checkBillNotifications);
 renderBills();
 checkBillNotifications();
 </script>
+
+/* VÉRTICE CLUB - cupons locais */
+const COUPON_KEY='verticeCouponsV1';
+let coupons=[];
+try{const savedCoupons=JSON.parse(localStorage.getItem(COUPON_KEY)||'[]');coupons=Array.isArray(savedCoupons)?savedCoupons:[]}catch(e){coupons=[]}
+function saveCoupons(){localStorage.setItem(COUPON_KEY,JSON.stringify(coupons))}
+function couponExpired(c){return !!c.expiry&&c.expiry<localDateString()}
+function renderCoupons(){
+ const list=document.getElementById('couponList');if(!list)return;
+ document.getElementById('couponCount').textContent=coupons.length;
+ const term=document.getElementById('couponSearch').value.trim().toLowerCase(),filter=document.getElementById('couponFilter').value,category=document.getElementById('couponCategoryFilter').value;
+ const visible=coupons.filter(c=>(filter==='all'||(filter==='expired'?couponExpired(c):!couponExpired(c)))&&(category==='all'||c.category===category)&&(!term||[c.store,c.title,c.code,c.category].join(' ').toLowerCase().includes(term))).sort((a,b)=>(a.expiry||'9999-12-31').localeCompare(b.expiry||'9999-12-31'));
+ if(!visible.length){list.innerHTML='<div class="card empty" style="grid-column:1/-1">'+(coupons.length?'Nenhum cupom encontrado com esses filtros.':'Nenhum cupom cadastrado ainda. Adicione o primeiro acima.')+'</div>';return}
+ list.innerHTML=visible.map(c=>{const expired=couponExpired(c);return '<article class="coupon-card"><div class="coupon-store">'+safe(c.store)+' · '+safe(c.category||'Geral')+'</div><div class="coupon-title">'+safe(c.title)+'</div>'+(c.code?'<div class="coupon-code"><span>'+safe(c.code)+'</span><button type="button" class="coupon-copy" data-coupon-copy="'+safe(c.id)+'">Copiar</button></div>':'<div class="coupon-meta">Oferta sem código informado</div>')+'<div class="coupon-meta">'+(c.expiry?'Validade: '+new Date(c.expiry+'T12:00:00').toLocaleDateString('pt-BR'):'Sem data de validade informada')+(expired?' · Vencido':'')+'</div><div class="coupon-actions">'+(c.url?'<a href="'+safe(c.url)+'" target="_blank" rel="noopener noreferrer">Abrir loja</a>':'')+'</div><button class="coupon-delete" type="button" data-coupon-delete="'+safe(c.id)+'">Excluir cupom</button></article>'}).join('');
+ list.querySelectorAll('[data-coupon-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const c=coupons.find(x=>String(x.id)===String(btn.dataset.couponCopy));if(!c||!c.code)return;try{await navigator.clipboard.writeText(c.code);btn.textContent='Copiado!'}catch(e){window.prompt('Copie o código do cupom:',c.code)}}));
+ list.querySelectorAll('[data-coupon-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(!confirm('Excluir este cupom?'))return;coupons=coupons.filter(c=>String(c.id)!==String(btn.dataset.couponDelete));saveCoupons();renderCoupons()}));
+}
+document.getElementById('couponForm').addEventListener('submit',e=>{e.preventDefault();const store=document.getElementById('couponStore').value.trim(),title=document.getElementById('couponTitle').value.trim(),code=document.getElementById('couponCode').value.trim(),expiry=document.getElementById('couponExpiry').value,url=document.getElementById('couponUrl').value.trim(),category=document.getElementById('couponCategory').value;if(!store||!title)return;if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('URL inválida')}catch(err){alert('Informe um link válido começando com https://');return}}coupons.unshift({id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),store,title,code,expiry,url,category});saveCoupons();e.target.reset();renderCoupons()});
+['couponSearch','couponFilter','couponCategoryFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='couponSearch'?'input':'change',renderCoupons));
+function setCouponsView(on){if(!on)return;setBillsView(false);document.getElementById('billsSection').classList.add('hidden');document.getElementById('summary').classList.add('hidden');document.getElementById('productSearchSection').classList.add('hidden');document.getElementById('financeMainGrid').classList.add('hidden');document.getElementById('couponsSection').classList.remove('hidden');document.getElementById('personal').classList.remove('active');document.getElementById('business').classList.remove('active');document.getElementById('billsTab').classList.remove('active');document.getElementById('couponsTab').classList.add('active');document.getElementById('heading').textContent='VÉRTICE CLUB';document.querySelector('.subtitle').textContent='Cupons organizados para comprar melhor.';renderCoupons()}
+document.getElementById('couponsTab').addEventListener('click',()=>setCouponsView(true));
+renderCoupons();
 </body>
 </html>
