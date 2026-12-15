@@ -341,7 +341,7 @@ function billStatus(b){if(b.paid)return 'paid';return billDaysUntil(b.dueDate)<0
 function billMoney(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function renderBills(){
  const list=document.getElementById('billList');if(!list)return;
- const open=bills.filter(b=>!b.paid),overdue=open.filter(b=>billDaysUntil(b.dueDate)<0),upcoming=open.filter(b=>billDaysUntil(b.dueDate)>=0&&billDaysUntil(b.dueDate)<=7);
+ const currentBills=bills.filter(b=>b.mode===mode),open=currentBills.filter(b=>!b.paid),overdue=open.filter(b=>billDaysUntil(b.dueDate)<0),upcoming=open.filter(b=>billDaysUntil(b.dueDate)>=0&&billDaysUntil(b.dueDate)<=7);
  document.getElementById('billsPendingTotal').textContent=billMoney(open.reduce((s,b)=>s+Number(b.amount),0));
  document.getElementById('billsOverdueCount').textContent=overdue.length;
  document.getElementById('billsUpcomingCount').textContent=upcoming.length;
@@ -355,7 +355,7 @@ function renderBills(){
  list.querySelectorAll('[data-bill-paid]').forEach(btn=>btn.addEventListener('click',()=>payBill(btn.dataset.billPaid)));
  list.querySelectorAll('[data-bill-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteBill(btn.dataset.billDelete)));
 }
-function payBill(id){const b=bills.find(x=>String(x.id)===String(id));if(!b)return;b.paid=true;b.paidAt=localDateString();if(b.repeat==='monthly'){const d=new Date(b.dueDate+'T12:00:00');d.setMonth(d.getMonth()+1);const next=localDateString(d);bills.push({...b,id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),dueDate:next,paid:false,paidAt:null})}saveBills();renderBills()}
+function payBill(id){const b=bills.find(x=>String(x.id)===String(id));if(!b)return;b.paid=true;b.paidAt=localDateString();if(b.repeat==='monthly'){const d=new Date(b.dueDate+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,lastDay));const next=localDateString(d);bills.push({...b,id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),dueDate:next,paid:false,paidAt:null})}saveBills();renderBills()}
 function deleteBill(id){if(!confirm('Excluir esta conta?'))return;bills=bills.filter(x=>String(x.id)!==String(id));saveBills();renderBills()}
 document.getElementById('billForm').addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('billTitle').value.trim(),amount=Number(document.getElementById('billAmount').value),dueDate=document.getElementById('billDueDate').value;if(!title||!Number.isFinite(amount)||amount<=0||!dueDate)return;bills.push({id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),title,amount,dueDate,reminderDays:Number(document.getElementById('billReminder').value),repeat:document.getElementById('billRepeat').value,mode,paid:false});saveBills();e.target.reset();document.getElementById('billDueDate').value=localDateString();renderBills();checkBillNotifications()});
 document.getElementById('billStatusFilter').addEventListener('change',renderBills);
@@ -368,7 +368,7 @@ function getNoticeLog(){try{return JSON.parse(localStorage.getItem(BILL_NOTICE_K
 async function checkBillNotifications(){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const log=getNoticeLog(),todayKey=localDateString();
- for(const b of bills.filter(x=>x.mode===mode&&!x.paid)){
+ for(const b of bills.filter(x=>!x.paid)){
   const days=billDaysUntil(b.dueDate),should=days<0||days<=Number(b.reminderDays||0);
   const key=String(b.id)+'_'+todayKey;
   if(!should||log[key])continue;
