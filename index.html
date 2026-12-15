@@ -212,35 +212,23 @@ canvas{width:100%;height:100%}
  <section id="couponsSection" class="hidden">
   <h2 class="section-title">VÉRTICE CLUB</h2>
   <div class="card product-search-card" style="margin-bottom:15px">
-   <div class="label">Cupons e oportunidades</div>
-   <div class="small" style="margin-top:7px;line-height:1.6">Organize códigos promocionais, acompanhe a validade e abra a loja para aproveitar. Cadastre apenas cupons que você confirmou com a loja.</div>
+   <div class="label">Descontos e cupons atualizados</div>
+   <div class="small" style="margin-top:7px;line-height:1.6">Encontre códigos promocionais de lojas conhecidas. A lista é carregada automaticamente de uma fonte externa e atualizada periodicamente.</div>
+   <div class="coupon-toolbar" style="margin-bottom:0">
+    <input id="couponSearch" type="search" placeholder="Buscar loja, oferta ou código..." aria-label="Buscar cupons">
+    <select id="couponSort" aria-label="Ordenar cupons"><option value="popular">Mais populares</option><option value="newest">Mais recentes</option><option value="discount">Maior desconto</option></select>
+    <button class="primary" id="couponRefresh" type="button">Atualizar cupons</button>
+   </div>
   </div>
-  <div class="main-grid">
-   <section>
-    <h2 class="section-title">Adicionar cupom</h2>
-    <div class="card">
-     <form id="couponForm">
-      <div class="coupon-form-grid">
-       <div class="field"><label for="couponStore">Loja</label><input id="couponStore" maxlength="60" placeholder="Ex.: Loja oficial" required></div>
-       <div class="field"><label for="couponCategory">Categoria</label><select id="couponCategory"><option>Geral</option><option>Eletrônicos</option><option>Casa</option><option>Moda</option><option>Mercado</option><option>Automotivo</option><option>Beleza</option><option>Alimentação</option><option>Outros</option></select></div>
-       <div class="field full"><label for="couponTitle">Descrição da oferta</label><input id="couponTitle" maxlength="100" placeholder="Ex.: Desconto na primeira compra" required></div>
-       <div class="field"><label for="couponCode">Código do cupom</label><input id="couponCode" maxlength="50" placeholder="Ex.: BEMVINDO10"></div>
-       <div class="field"><label for="couponExpiry">Validade (opcional)</label><input id="couponExpiry" type="date"></div>
-       <div class="field full"><label for="couponUrl">Link da loja/oferta (opcional)</label><input id="couponUrl" type="url" maxlength="500" placeholder="https://..."></div>
-      </div>
-      <button class="primary" type="submit" style="width:100%;margin-top:14px">Salvar cupom</button>
-     </form>
-     <div class="notice">Cupons cadastrados aqui ficam salvos somente neste dispositivo e navegador.</div>
-    </div>
-   </section>
-   <aside>
-    <h2 class="section-title">Sua lista</h2>
-    <div class="card"><div class="label">Cupons cadastrados</div><div class="money gold" id="couponCount">0</div><div class="small">Inclui cupons vencidos e ativos</div><div class="notice">O VÉRTICE não valida códigos automaticamente. Confira as regras, o prazo e as condições no site da loja antes de comprar.</div></div>
-   </aside>
+  <div class="card" style="margin-bottom:14px">
+   <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><div class="label">Cupons disponíveis</div><div class="money gold" id="couponCount">—</div></div>
+    <div class="small" id="couponStatus" role="status" aria-live="polite">Preparando ofertas…</div>
+   </div>
+   <div class="notice" id="couponUpdatedAt">Os cupons podem mudar ou ter regras específicas. Confira as condições na loja antes de finalizar a compra.</div>
   </div>
-  <h2 class="section-title">Encontrar um cupom</h2>
-  <div class="coupon-toolbar"><input id="couponSearch" type="search" placeholder="Buscar loja, oferta ou código..."><select id="couponFilter"><option value="active">Válidos / sem data</option><option value="all">Todos</option><option value="expired">Vencidos</option></select><select id="couponCategoryFilter"><option value="all">Todas as categorias</option><option>Geral</option><option>Eletrônicos</option><option>Casa</option><option>Moda</option><option>Mercado</option><option>Automotivo</option><option>Beleza</option><option>Alimentação</option><option>Outros</option></select></div>
-  <div id="couponList" class="coupon-list"><div class="empty">Nenhum cupom cadastrado ainda.</div></div>
+  <div id="couponList" class="coupon-list"><div class="empty">Carregando cupons…</div></div>
+  <div class="notice" style="margin-top:14px">Fonte dos cupons: <a href="https://cupomdescontos.com/api-docs" target="_blank" rel="noopener noreferrer">CupomDescontos.com</a>, com dados sincronizados da rede Lomadee. Os códigos do feed não são testados no checkout. Alguns links podem gerar comissão para a fonte, sem custo extra para quem compra.</div>
  </section>
  <div class="main-grid" id="financeMainGrid">
   <section>
@@ -446,25 +434,74 @@ checkBillNotifications();
 </script>
 
 <script>
-/* VÉRTICE CLUB - cupons locais */
-const COUPON_KEY='verticeCouponsV1';
+/* VÉRTICE CLUB - cupons automáticos */
+const COUPON_API='https://cupomdescontos.com/api/coupons?limit=100&sort=popular';
+const COUPON_CACHE_KEY='verticeCouponsFeedV1';
+const COUPON_CACHE_TTL=10*60*1000;
 let coupons=[];
-try{const savedCoupons=JSON.parse(localStorage.getItem(COUPON_KEY)||'[]');coupons=Array.isArray(savedCoupons)?savedCoupons:[]}catch(e){coupons=[]}
-function saveCoupons(){localStorage.setItem(COUPON_KEY,JSON.stringify(coupons))}
-function couponExpired(c){return !!c.expiry&&c.expiry<localDateString()}
+let couponFetchedAt=null;
+function couponSafeUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch(e){return ''}}
+function couponDiscount(c){if(c.discount_percent)return Number(c.discount_percent)+'% OFF';if(c.discount_fixed)return 'R$ '+Number(c.discount_fixed).toLocaleString('pt-BR',{minimumFractionDigits:2})+' OFF';return 'OFERTA'}
+function couponDate(c){const raw=c.expires_at_brt||c.expires_at;if(!raw)return 'Validade não informada';const d=new Date(raw);return Number.isNaN(d.getTime())?'Validade não informada':'Até '+d.toLocaleDateString('pt-BR',{timeZone:'UTC'})}
 function renderCoupons(){
  const list=document.getElementById('couponList');if(!list)return;
- document.getElementById('couponCount').textContent=coupons.length;
- const term=document.getElementById('couponSearch').value.trim().toLowerCase(),filter=document.getElementById('couponFilter').value,category=document.getElementById('couponCategoryFilter').value;
- const visible=coupons.filter(c=>(filter==='all'||(filter==='expired'?couponExpired(c):!couponExpired(c)))&&(category==='all'||c.category===category)&&(!term||[c.store,c.title,c.code,c.category].join(' ').toLowerCase().includes(term))).sort((a,b)=>(a.expiry||'9999-12-31').localeCompare(b.expiry||'9999-12-31'));
- if(!visible.length){list.innerHTML='<div class="card empty" style="grid-column:1/-1">'+(coupons.length?'Nenhum cupom encontrado com esses filtros.':'Nenhum cupom cadastrado ainda. Adicione o primeiro acima.')+'</div>';return}
- list.innerHTML=visible.map(c=>{const expired=couponExpired(c);return '<article class="coupon-card"><div class="coupon-store">'+safe(c.store)+' · '+safe(c.category||'Geral')+'</div><div class="coupon-title">'+safe(c.title)+'</div>'+(c.code?'<div class="coupon-code"><span>'+safe(c.code)+'</span><button type="button" class="coupon-copy" data-coupon-copy="'+safe(c.id)+'">Copiar</button></div>':'<div class="coupon-meta">Oferta sem código informado</div>')+'<div class="coupon-meta">'+(c.expiry?'Validade: '+new Date(c.expiry+'T12:00:00').toLocaleDateString('pt-BR'):'Sem data de validade informada')+(expired?' · Vencido':'')+'</div><div class="coupon-actions">'+(c.url?'<a href="'+safe(c.url)+'" target="_blank" rel="noopener noreferrer">Abrir loja</a>':'')+'</div><button class="coupon-delete" type="button" data-coupon-delete="'+safe(c.id)+'">Excluir cupom</button></article>'}).join('');
- list.querySelectorAll('[data-coupon-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const c=coupons.find(x=>String(x.id)===String(btn.dataset.couponCopy));if(!c||!c.code)return;try{await navigator.clipboard.writeText(c.code);btn.textContent='Copiado!'}catch(e){window.prompt('Copie o código do cupom:',c.code)}}));
- list.querySelectorAll('[data-coupon-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(!confirm('Excluir este cupom?'))return;coupons=coupons.filter(c=>String(c.id)!==String(btn.dataset.couponDelete));saveCoupons();renderCoupons()}));
+ const term=document.getElementById('couponSearch').value.trim().toLowerCase();
+ const visible=coupons.filter(c=>!term||[c.store_name,c.title,c.code,c.conditions].join(' ').toLowerCase().includes(term));
+ document.getElementById('couponCount').textContent=visible.length;
+ if(!visible.length){list.innerHTML='<div class="card empty" style="grid-column:1/-1">'+(coupons.length?'Nenhum cupom encontrado para essa busca.':'Nenhum cupom disponível no momento.')+'</div>';return}
+ list.innerHTML=visible.map(c=>{
+  const code=safe(c.code||''),url=couponSafeUrl(c.url),logo=couponSafeUrl(c.logo_url);
+  const tested=c.tested_at?'Testado em '+new Date(c.tested_at+'T12:00:00').toLocaleDateString('pt-BR'):'Código não testado no checkout';
+  const conditions=c.conditions?'<div class="coupon-meta">'+safe(c.conditions)+'</div>':'';
+  return '<article class="coupon-card">'+(logo?'<img src="'+logo+'" alt="" loading="lazy" style="width:42px;height:42px;object-fit:contain;background:#fff;border-radius:8px;padding:4px">':'')+
+   '<div class="coupon-store">'+safe(c.store_name||c.store_slug||'Loja')+'</div><div class="coupon-title">'+safe(c.title||'Cupom de desconto')+'</div>'+
+   '<div class="coupon-discount">'+safe(couponDiscount(c))+'</div>'+
+   (code?'<div class="coupon-code"><span>'+code+'</span><button type="button" class="coupon-copy" data-copy-code="'+safe(c.id)+'">Copiar</button></div>':'')+
+   '<div class="coupon-meta">'+safe(couponDate(c))+' · '+safe(tested)+'</div>'+conditions+
+   '<div class="coupon-actions">'+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Aproveitar desconto</a>':'')+'</div></article>';
+ }).join('');
+ list.querySelectorAll('[data-copy-code]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const c=coupons.find(x=>String(x.id)===String(btn.dataset.copyCode));if(!c||!c.code)return;
+  try{await navigator.clipboard.writeText(c.code);btn.textContent='Copiado!'}catch(e){window.prompt('Copie o código do cupom:',c.code)}
+ }));
 }
-document.getElementById('couponForm').addEventListener('submit',e=>{e.preventDefault();const store=document.getElementById('couponStore').value.trim(),title=document.getElementById('couponTitle').value.trim(),code=document.getElementById('couponCode').value.trim(),expiry=document.getElementById('couponExpiry').value,url=document.getElementById('couponUrl').value.trim(),category=document.getElementById('couponCategory').value;if(!store||!title)return;if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('URL inválida')}catch(err){alert('Informe um link válido começando com https://');return}}coupons.unshift({id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()),store,title,code,expiry,url,category});saveCoupons();e.target.reset();renderCoupons()});
-['couponSearch','couponFilter','couponCategoryFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='couponSearch'?'input':'change',renderCoupons));
-function setCouponsView(on){if(!on)return;setBillsView(false);document.getElementById('billsSection').classList.add('hidden');document.getElementById('summary').classList.add('hidden');document.getElementById('productSearchSection').classList.add('hidden');document.getElementById('financeMainGrid').classList.add('hidden');document.getElementById('couponsSection').classList.remove('hidden');document.getElementById('personal').classList.remove('active');document.getElementById('business').classList.remove('active');document.getElementById('billsTab').classList.remove('active');document.getElementById('couponsTab').classList.add('active');document.getElementById('heading').textContent='VÉRTICE CLUB';document.querySelector('.subtitle').textContent='Cupons organizados para comprar melhor.';renderCoupons()}
+function showCouponStatus(message){const el=document.getElementById('couponStatus');if(el)el.textContent=message}
+function useCouponCache(){
+ try{const saved=JSON.parse(localStorage.getItem(COUPON_CACHE_KEY)||'null');if(saved&&Array.isArray(saved.data)){coupons=saved.data;couponFetchedAt=saved.fetchedAt||null;renderCoupons();return saved}}catch(e){}
+ return null;
+}
+async function loadCoupons(force=false){
+ const cached=useCouponCache();
+ if(!force&&cached&&Date.now()-Number(cached.savedAt||0)<COUPON_CACHE_TTL){
+  showCouponStatus('Atualizado em cache');document.getElementById('couponUpdatedAt').textContent='Última consulta: '+(couponFetchedAt?new Date(couponFetchedAt).toLocaleString('pt-BR'):'recentemente')+'. A lista é renovada automaticamente.';return;
+ }
+ showCouponStatus('Buscando ofertas atualizadas…');
+ const refresh=document.getElementById('couponRefresh');if(refresh)refresh.disabled=true;
+ try{
+  const response=await fetch(COUPON_API,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error(response.status===429?'Muitas consultas. Aguarde um minuto e tente novamente.':'Não foi possível consultar os cupons (HTTP '+response.status+').');
+  const payload=await response.json();if(!Array.isArray(payload.data))throw new Error('A fonte retornou um formato inesperado.');
+  coupons=payload.data;couponFetchedAt=payload.fetched_at||new Date().toISOString();
+  localStorage.setItem(COUPON_CACHE_KEY,JSON.stringify({data:coupons,fetchedAt:couponFetchedAt,savedAt:Date.now()}));
+  renderCoupons();showCouponStatus(coupons.length+' cupons carregados');
+  document.getElementById('couponUpdatedAt').textContent='Dados consultados em '+new Date(couponFetchedAt).toLocaleString('pt-BR')+'. Confira as regras e a validade no site da loja.';
+ }catch(err){
+  showCouponStatus(coupons.length?'Exibindo última lista salva':'Não foi possível carregar agora');
+  if(!coupons.length)document.getElementById('couponList').innerHTML='<div class="card empty" style="grid-column:1/-1">'+safe(err.message||'Falha ao carregar cupons.')+'<br><br>Verifique sua conexão e toque em “Atualizar cupons”.</div>';
+  else renderCoupons();
+ }finally{if(refresh)refresh.disabled=false}
+}
+function setCouponsView(on){
+ if(!on)return;
+ setBillsView(false);document.getElementById('billsSection').classList.add('hidden');document.getElementById('summary').classList.add('hidden');document.getElementById('productSearchSection').classList.add('hidden');document.getElementById('financeMainGrid').classList.add('hidden');document.getElementById('couponsSection').classList.remove('hidden');document.getElementById('personal').classList.remove('active');document.getElementById('business').classList.remove('active');document.getElementById('billsTab').classList.remove('active');document.getElementById('couponsTab').classList.add('active');document.getElementById('heading').textContent='VÉRTICE CLUB';document.querySelector('.subtitle').textContent='Cupons e descontos para aproveitar.';loadCoupons();
+}
+document.getElementById('couponSearch').addEventListener('input',renderCoupons);
+document.getElementById('couponSort').addEventListener('change',async()=>{
+ const sort=document.getElementById('couponSort').value,url='https://cupomdescontos.com/api/coupons?limit=100&sort='+encodeURIComponent(sort);
+ showCouponStatus('Atualizando ordem…');
+ try{const response=await fetch(url);if(!response.ok)throw new Error('Não foi possível atualizar.');const payload=await response.json();coupons=Array.isArray(payload.data)?payload.data:[];couponFetchedAt=payload.fetched_at||new Date().toISOString();localStorage.setItem(COUPON_CACHE_KEY,JSON.stringify({data:coupons,fetchedAt:couponFetchedAt,savedAt:Date.now()}));renderCoupons();showCouponStatus(coupons.length+' cupons carregados');document.getElementById('couponUpdatedAt').textContent='Dados consultados em '+new Date(couponFetchedAt).toLocaleString('pt-BR')+'. Confira as regras e a validade no site da loja.'}catch(e){showCouponStatus('Não foi possível mudar a ordem agora.')}
+});
+document.getElementById('couponRefresh').addEventListener('click',()=>loadCoupons(true));
 document.getElementById('couponsTab').addEventListener('click',()=>setCouponsView(true));
 renderCoupons();
 </script>
