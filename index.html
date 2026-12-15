@@ -445,6 +445,7 @@ renderBills();
 checkBillNotifications();
 </script>
 
+<script>
 /* VÉRTICE CLUB - cupons locais */
 const COUPON_KEY='verticeCouponsV1';
 let coupons=[];
@@ -466,5 +467,6 @@ document.getElementById('couponForm').addEventListener('submit',e=>{e.preventDef
 function setCouponsView(on){if(!on)return;setBillsView(false);document.getElementById('billsSection').classList.add('hidden');document.getElementById('summary').classList.add('hidden');document.getElementById('productSearchSection').classList.add('hidden');document.getElementById('financeMainGrid').classList.add('hidden');document.getElementById('couponsSection').classList.remove('hidden');document.getElementById('personal').classList.remove('active');document.getElementById('business').classList.remove('active');document.getElementById('billsTab').classList.remove('active');document.getElementById('couponsTab').classList.add('active');document.getElementById('heading').textContent='VÉRTICE CLUB';document.querySelector('.subtitle').textContent='Cupons organizados para comprar melhor.';renderCoupons()}
 document.getElementById('couponsTab').addEventListener('click',()=>setCouponsView(true));
 renderCoupons();
+</script>
 </body>
 </html>
